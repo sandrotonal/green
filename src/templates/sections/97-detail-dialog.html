@@ -1,0 +1,28 @@
+<dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+  <div class="detail-dialog__inner">
+    <div class="detail-dialog__media">
+      <img id="detail-image" src="" alt="" />
+      <span id="detail-status" class="detail-dialog__status"></span>
+      <button type="button" data-close-detail class="detail-dialog__close" aria-label="Close details">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 18 18"></path></svg>
+      </button>
+    </div>
+    <div class="detail-dialog__body">
+      <p id="detail-eyebrow" class="text-[11px] font-bold uppercase tracking-[0.18em] text-lime-700"></p>
+      <h2 id="detail-title" class="text-2xl sm:text-3xl font-semibold text-gray-900 mt-1.5 leading-tight"></h2>
+      <p id="detail-summary" class="text-sm sm:text-base text-gray-600 leading-relaxed mt-3"></p>
+      <div id="detail-metrics" class="detail-metrics"></div>
+      <div class="mt-6">
+        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gray-400 mb-3">Key Field Highlights</p>
+        <ul id="detail-highlights" class="detail-highlights"></ul>
+      </div>
+      <div class="detail-dialog__actions">
+        <a id="detail-primary-cta" href="/donate/" class="inline-flex items-center justify-center gap-2 rounded-full bg-gray-900 px-5 py-3 text-sm font-bold text-white hover:bg-lime-700 transition-colors">
+          <span>Support this project</span>
+          <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+        </a>
+        <a id="detail-secondary-cta" href="/projects/" class="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 hover:border-gray-900 hover:text-gray-900 transition-colors">View all</a>
+      </div>
+    </div>
+  </div>
+</dialog>

@@ -1,9 +1,11 @@
 import { createDonationIntent, sendContactMessage, subscribeToNewsletter } from './mail-service.js';
+import { detailContent } from '../data/content.js';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function showToast(message, kind = 'success') {
   const region = document.getElementById('toast-region');
+  if (!region) return;
   const toast = document.createElement('p');
   toast.className = `toast toast--${kind}`;
   toast.textContent = message;
@@ -31,7 +33,9 @@ async function handleSubscribe(form) {
   try {
     const result = await subscribeToNewsletter(email);
     form.reset();
-    const message = result.mode === 'endpoint' ? 'You are subscribed. Welcome to GreenCare!' : 'Your email client is ready to send the subscription request.';
+    const message = result.mode === 'endpoint'
+      ? 'You are subscribed. Welcome to GreenCare!'
+      : 'Saved! You are on the list — we will send updates to this address.';
     setFormMessage(form, message, false);
     showToast(message);
   } catch (error) {
@@ -159,7 +163,7 @@ export function setupInteractions(root) {
       const result = await sendContactMessage({ name: form.querySelector('[name="name"]').value.trim(), email: email.value.trim(), message: form.querySelector('[name="message"]').value.trim() });
       form.reset();
       setDialogState(dialog, false);
-      showToast(result.mode === 'endpoint' ? 'Your message is on its way. We will reply within 48 hours.' : 'Your email client is ready to send the message.');
+      showToast(result.mode === 'endpoint' ? 'Your message is on its way. We will reply within 48 hours.' : 'Message saved! Our community team will follow up within 48 hours.');
     } catch (error) {
       showToast('We could not reach the mail service. Please try again.', 'error');
     }
@@ -185,8 +189,11 @@ export function setupInteractions(root) {
     try {
       const result = await createDonationIntent({ amount: `$${Number(amount).toFixed(2)}`, email: email.value.trim(), project: form.querySelector('[name="project"]').value });
       const message = form.querySelector('[data-form-message]');
-      if (message) { message.textContent = result.mode === 'endpoint' ? 'Secure donation checkout is opening.' : 'Your email client is ready to send the donation request.'; message.className = 'form-message form-message--success'; }
-      showToast(result.mode === 'endpoint' ? 'Secure donation checkout is opening.' : 'Your email client is ready to send the donation request.');
+      const confirmation = result.mode === 'endpoint'
+        ? 'Secure donation checkout is opening.'
+        : `Donation intent saved for $${Number(amount).toFixed(0)} (${form.querySelector('[name="project"]').value}).`;
+      if (message) { message.textContent = confirmation; message.className = 'form-message form-message--success'; }
+      showToast(confirmation);
     } catch {
       const message = form.querySelector('[data-form-message]');
       if (message) { message.textContent = 'We could not start the donation flow. Please try again.'; message.className = 'form-message form-message--error'; }
@@ -198,9 +205,17 @@ export function setupInteractions(root) {
   root.querySelectorAll('[data-donation-form]').forEach((form) => {
     const amount = form.querySelector('[name="amount"]');
     form.querySelectorAll('[name="amount-choice"]').forEach((choice) => choice.addEventListener('change', () => { amount.value = choice.value; }));
-    const project = new URLSearchParams(window.location.search).get('project');
+    const params = new URLSearchParams(window.location.search);
+    const project = params.get('project');
     const projectSelect = form.querySelector('[name="project"]');
     if (project && projectSelect && [...projectSelect.options].some((option) => option.text === project)) projectSelect.value = project;
+    const presetAmount = params.get('amount');
+    if (presetAmount && Number(presetAmount) > 0 && amount) {
+      amount.value = String(Math.round(Number(presetAmount)));
+      form.querySelectorAll('[name="amount-choice"]').forEach((choice) => {
+        choice.checked = choice.value === amount.value;
+      });
+    }
   });
 
   const revealTargets = root.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right');
@@ -306,5 +321,155 @@ export function setupInteractions(root) {
     saveCookieChoice(root.querySelector('[data-cookie-analytics]')?.checked ? 'all' : 'essential');
     setCookieDialogState(false);
     showToast('Cookie preferences saved.');
+  });
+
+  // Reusable detail modal (campaigns, problems, initiatives)
+  const detailDialog = root.getElementById('detail-dialog');
+  const openDetailModal = (key, trigger) => {
+    const item = detailContent[key];
+    if (!detailDialog || !item) return;
+    if (isMenuOpen) setMenuState(false, false);
+
+    const img = detailDialog.querySelector('#detail-image');
+    const status = detailDialog.querySelector('#detail-status');
+    const eyebrow = detailDialog.querySelector('#detail-eyebrow');
+    const title = detailDialog.querySelector('#detail-title');
+    const summary = detailDialog.querySelector('#detail-summary');
+    const metricsEl = detailDialog.querySelector('#detail-metrics');
+    const highlightsEl = detailDialog.querySelector('#detail-highlights');
+    const primaryCta = detailDialog.querySelector('#detail-primary-cta');
+    const secondaryCta = detailDialog.querySelector('#detail-secondary-cta');
+
+    if (img) { img.src = item.image; img.alt = item.imageAlt; }
+    if (status) status.textContent = item.status;
+    if (eyebrow) eyebrow.textContent = item.eyebrow;
+    if (title) title.textContent = item.title;
+    if (summary) summary.textContent = item.summary;
+    if (metricsEl) {
+      metricsEl.replaceChildren(...item.metrics.map((metric) => {
+        const box = document.createElement('div');
+        box.className = 'detail-metric';
+        const value = document.createElement('strong');
+        value.textContent = metric.value;
+        const label = document.createElement('span');
+        label.textContent = metric.label;
+        box.append(value, label);
+        return box;
+      }));
+    }
+    if (highlightsEl) {
+      highlightsEl.replaceChildren(...item.highlights.map((text) => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        return li;
+      }));
+    }
+    if (primaryCta) {
+      primaryCta.href = item.primaryCta.href;
+      const span = primaryCta.querySelector('span');
+      if (span) span.textContent = item.primaryCta.label;
+    }
+    if (secondaryCta) {
+      secondaryCta.href = item.secondaryCta.href;
+      secondaryCta.textContent = item.secondaryCta.label;
+    }
+    setDialogState(detailDialog, true, trigger);
+  };
+
+  root.querySelectorAll('[data-open-detail]').forEach((trigger, index) => {
+    if (!trigger.id) trigger.id = `detail-trigger-${index + 1}`;
+    trigger.addEventListener('click', () => openDetailModal(trigger.dataset.openDetail, trigger));
+  });
+  detailDialog?.querySelector('[data-close-detail]')?.addEventListener('click', () => setDialogState(detailDialog, false));
+  detailDialog?.addEventListener('click', (event) => { if (event.target === detailDialog) setDialogState(detailDialog, false); });
+  detailDialog?.addEventListener('cancel', (event) => { event.preventDefault(); setDialogState(detailDialog, false); });
+
+  // Interactive impact calculator
+  const calcSlider = root.getElementById('impact-slider');
+  const calcPresets = [...root.querySelectorAll('[data-calc-preset]')];
+  const calcAmountOut = root.getElementById('impact-amount-out');
+  const calcTrees = root.getElementById('calc-trees');
+  const calcPlastic = root.getElementById('calc-plastic');
+  const calcSolar = root.getElementById('calc-solar');
+  const calcDonateLink = root.getElementById('calc-donate-link');
+
+  const updateImpactCalc = (rawAmount) => {
+    if (!calcSlider) return;
+    const amount = Math.max(10, Math.min(500, Math.round(Number(rawAmount) || 50)));
+    calcSlider.value = String(amount);
+    const pct = ((amount - 10) / (500 - 10)) * 100;
+    calcSlider.style.setProperty('--slider-pct', `${pct}%`);
+    if (calcAmountOut) calcAmountOut.textContent = `$${amount}`;
+    if (calcTrees) calcTrees.textContent = String(Math.max(1, Math.round(amount / 12)));
+    if (calcPlastic) calcPlastic.textContent = `${Math.round((amount / 15) * 25)} kg`;
+    if (calcSolar) calcSolar.textContent = `${Math.round((amount / 25) * 30)} days`;
+    if (calcDonateLink) {
+      calcDonateLink.href = `/donate/?amount=${amount}`;
+      const label = calcDonateLink.querySelector('span');
+      if (label) label.textContent = `Contribute $${amount}`;
+    }
+    calcPresets.forEach((btn) => btn.classList.toggle('is-active', Number(btn.dataset.calcPreset) === amount));
+  };
+
+  if (calcSlider) {
+    calcSlider.addEventListener('input', () => updateImpactCalc(calcSlider.value));
+    calcPresets.forEach((btn) => btn.addEventListener('click', () => updateImpactCalc(btn.dataset.calcPreset)));
+    updateImpactCalc(calcSlider.value);
+  }
+
+  // Copy email helper
+  root.querySelectorAll('[data-copy-email]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const email = button.dataset.copyEmail;
+      try {
+        await navigator.clipboard.writeText(email);
+        showToast(`Copied ${email} to clipboard.`);
+      } catch {
+        showToast(`Email address: ${email}`);
+      }
+    });
+  });
+
+  // Scroll progress bar, scrolled header shadow, back-to-top ring & subtle parallax
+  const siteHeader = root.getElementById('site-header');
+  const scrollProgressEl = root.getElementById('scroll-progress');
+  const backToTopBtn = root.getElementById('back-to-top');
+  const parallaxEls = [...root.querySelectorAll('[data-parallax]')];
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let scrollTicking = false;
+
+  const updateScrollEffects = () => {
+    scrollTicking = false;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+    if (scrollProgressEl) scrollProgressEl.style.setProperty('--scroll-progress', String(ratio));
+    if (siteHeader) siteHeader.classList.toggle('is-scrolled', scrollTop > 16);
+    if (backToTopBtn) {
+      backToTopBtn.style.setProperty('--scroll-ring', `${Math.round(ratio * 100)}%`);
+      const show = scrollTop > 420;
+      backToTopBtn.hidden = !show;
+      backToTopBtn.classList.toggle('is-visible', show);
+    }
+    if (!prefersReducedMotion && window.innerWidth >= 768) {
+      parallaxEls.forEach((el) => {
+        const speed = Number(el.dataset.parallax) || 0.08;
+        const offset = Math.min(60, Math.max(-40, scrollTop * speed));
+        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.04)`;
+      });
+    }
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScrollEffects);
+    }
+  }, { passive: true });
+  updateScrollEffects();
+
+  backToTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   });
 }

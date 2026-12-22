@@ -34,35 +34,37 @@
       </div>
 
       <div class="reveal-right lg:col-span-7 bg-gray-100 rounded-3xl sm:rounded-[40px] relative overflow-hidden min-h-[360px] sm:min-h-[500px] lg:h-[580px] group">
-        <img src="https://images.unsplash.com/photo-1544376798-89aa6b82c6cd?q=80&w=2487&auto=format&fit=crop" alt="Desert Landscape" fetchpriority="high" decoding="async" class="w-full h-full object-cover hero-img-zoom">
-        <div class="absolute top-3 sm:top-6 left-3 sm:left-6 bg-white/90 backdrop-blur-md p-2.5 sm:p-3 rounded-xl sm:rounded-2xl shadow-lg flex items-center gap-2 sm:gap-3 max-w-[190px] sm:max-w-xs">
+        <img src="https://images.unsplash.com/photo-1544376798-89aa6b82c6cd?q=80&w=2487&auto=format&fit=crop" alt="Desert Landscape" fetchpriority="high" decoding="async" data-parallax="0.08" class="w-full h-full object-cover hero-img-zoom">
+        <a href="/contact/" class="absolute top-3 sm:top-6 left-3 sm:left-6 bg-white/95 backdrop-blur-md p-2.5 sm:p-3 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 sm:gap-3 max-w-[205px] sm:max-w-xs group/vol">
           <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&h=100" loading="lazy" decoding="async" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl object-cover" alt="Volunteer">
           <div class="min-w-0">
-            <p class="text-[10px] sm:text-xs font-bold text-gray-900 truncate">We &amp; Our</p>
-            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase tracking-wider">Volunteers</p>
+            <p class="text-[10px] sm:text-xs font-bold text-gray-900 truncate">Join Our</p>
+            <p class="text-[9px] sm:text-[10px] text-gray-500 uppercase tracking-wider">Volunteers</p>
           </div>
-          <div class="ml-auto bg-brand-lime w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-gray-900 shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" class="sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+          <div class="ml-auto bg-brand-lime w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-gray-900 shrink-0 group-hover/vol:bg-gray-900 group-hover/vol:text-brand-lime transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" class="sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
           </div>
-        </div>
-        <div class="absolute top-3 sm:top-6 right-3 sm:right-6 w-9 h-9 sm:w-10 sm:h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white">
+        </a>
+        <div class="absolute top-3 sm:top-6 right-3 sm:right-6 w-9 h-9 sm:w-10 sm:h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"></path><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"></path></svg>
         </div>
-        <div class="hidden sm:flex absolute top-1/3 right-1/4 bg-[#D9F99D]/90 backdrop-blur px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold shadow-lg transform hover:scale-110 transition-transform duration-300 cursor-pointer items-center gap-1.5 text-gray-900 animate-float">
-          <div class="w-2 h-2 bg-yellow-400 rounded-full animate-pulse-dot"></div> GHG Emissions
-        </div>
-        <div class="hidden sm:flex absolute top-1/2 left-1/4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold shadow-lg transform hover:scale-110 transition-transform duration-300 cursor-pointer items-center gap-1.5 text-gray-900 animate-float-d">
-          <div class="w-2 h-2 bg-red-400 rounded-full"></div> Water Pollution
-        </div>
-        <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl shadow-xl max-w-[220px] sm:max-w-xs">
-          <div class="flex items-center justify-between mb-2">
+        <button type="button" data-open-detail="problem-ghg" class="hidden sm:flex absolute top-1/3 right-1/4 bg-[#D9F99D]/95 backdrop-blur px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-lg hover:scale-105 hover:bg-[#D9F99D] transition-all duration-200 cursor-pointer items-center gap-1.5 text-gray-900 animate-float">
+          <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse-dot" aria-hidden="true"></span>
+          <span>GHG Emissions</span>
+        </button>
+        <button type="button" data-open-detail="problem-ocean" class="hidden sm:flex absolute top-1/2 left-1/4 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold shadow-lg hover:scale-105 hover:bg-white transition-all duration-200 cursor-pointer items-center gap-1.5 text-gray-900 animate-float-d">
+          <span class="w-2 h-2 bg-red-500 rounded-full" aria-hidden="true"></span>
+          <span>Water Pollution</span>
+        </button>
+        <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 bg-white/95 backdrop-blur-md p-3 sm:p-4 rounded-2xl sm:rounded-3xl shadow-xl max-w-[235px] sm:max-w-xs">
+          <div class="flex items-center justify-between gap-3 mb-2">
             <div class="flex -space-x-2">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-gray-900">GC</div>
+              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-gray-900">GC</div>
               <img src="https://randomuser.me/api/portraits/thumb/women/44.jpg" loading="lazy" decoding="async" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white object-cover" alt="Community member">
             </div>
-            <div class="flex gap-1">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-lime flex items-center justify-center text-[10px] sm:text-xs font-bold border border-brand-lime text-gray-900">D</div>
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#3B3B3B] text-white flex items-center justify-center text-[10px] sm:text-xs font-bold border border-[#3B3B3B]">B</div>
+            <div class="flex gap-1.5">
+              <a href="/donate/" aria-label="Donate now" class="px-2.5 h-7 sm:h-8 rounded-full bg-brand-lime flex items-center justify-center text-[10px] font-bold text-gray-900 hover:bg-lime-300 transition-colors">Donate</a>
+              <a href="/impact/" aria-label="View our impact" class="px-2.5 h-7 sm:h-8 rounded-full bg-gray-900 text-white flex items-center justify-center text-[10px] font-bold hover:bg-lime-700 transition-colors">Impact</a>
             </div>
           </div>
           <p class="text-[10px] sm:text-xs text-gray-600 leading-relaxed">We are an organization dedicated to protecting the environment &amp; nature.</p>

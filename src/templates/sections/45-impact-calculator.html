@@ -1,0 +1,69 @@
+<!-- ═══════ INTERACTIVE IMPACT CALCULATOR ═══════ -->
+<section class="max-w-7xl mx-auto px-4 pb-16 sm:pb-24" aria-labelledby="impact-calc-title">
+  <div class="reveal impact-calc">
+    <div class="impact-calc__intro">
+      <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-lime-700 mb-3">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Estimate your impact
+      </span>
+      <h2 id="impact-calc-title" class="text-2xl sm:text-3xl md:text-4xl font-medium text-gray-900 leading-tight">
+        See what your support puts on the ground.
+      </h2>
+      <p class="text-sm sm:text-base text-gray-600 leading-relaxed mt-3 max-w-md">
+        100% of public contributions fund local field partners. Move the slider or pick an amount to preview real restoration outcomes.
+      </p>
+      <div class="impact-calc__presets" role="group" aria-label="Quick donation amounts">
+        <button type="button" class="calc-preset" data-calc-preset="25">$25</button>
+        <button type="button" class="calc-preset is-active" data-calc-preset="50">$50</button>
+        <button type="button" class="calc-preset" data-calc-preset="100">$100</button>
+        <button type="button" class="calc-preset" data-calc-preset="250">$250</button>
+      </div>
+      <div class="mt-5">
+        <div class="flex items-baseline justify-between mb-2">
+          <label for="impact-slider" class="text-xs font-bold uppercase tracking-wider text-gray-500">Contribution</label>
+          <output id="impact-amount-out" for="impact-slider" class="text-2xl font-semibold text-gray-900 tabular-nums">$50</output>
+        </div>
+        <input id="impact-slider" class="calc-slider" type="range" min="10" max="500" step="5" value="50" />
+        <div class="flex justify-between text-[11px] font-medium text-gray-400 mt-1">
+          <span>$10</span>
+          <span>$250</span>
+          <span>$500</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="impact-calc__results">
+      <div class="calc-stat">
+        <div class="calc-stat__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+        </div>
+        <div>
+          <strong id="calc-trees" class="tabular-nums">4</strong>
+          <span>native trees planted &amp; tracked</span>
+        </div>
+      </div>
+      <div class="calc-stat">
+        <div class="calc-stat__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c3.5-7 7-7 10.5 0s7 7 9.5 0"></path><path d="M2 18c3.5-7 7-7 10.5 0s7 7 9.5 0"></path></svg>
+        </div>
+        <div>
+          <strong id="calc-plastic" class="tabular-nums">83 kg</strong>
+          <span>coastal plastic waste removed</span>
+        </div>
+      </div>
+      <div class="calc-stat">
+        <div class="calc-stat__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        </div>
+        <div>
+          <strong id="calc-solar" class="tabular-nums">60 days</strong>
+          <span>clean classroom solar power</span>
+        </div>
+      </div>
+      <a id="calc-donate-link" href="/donate/?amount=50" class="calc-cta">
+        <span>Contribute $50</span>
+        <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+      </a>
+    </div>
+  </div>
+</section>

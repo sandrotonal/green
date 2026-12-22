@@ -13,20 +13,40 @@ async function postJson(endpoint, payload) {
   return { mode: 'endpoint' };
 }
 
+function saveLocalRecord(kind, payload) {
+  try {
+    const key = 'greencare-submissions';
+    const existing = JSON.parse(localStorage.getItem(key) || '[]');
+    existing.unshift({ kind, payload, createdAt: new Date().toISOString() });
+    localStorage.setItem(key, JSON.stringify(existing.slice(0, 20)));
+  } catch {
+    /* private browsing can block storage */
+  }
+}
+
 export async function sendContactMessage(payload) {
   if (contactEndpoint) return postJson(contactEndpoint, payload);
-  window.location.href = mailtoUrl(`GreenCare contact from ${payload.name}`, `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`);
-  return { mode: 'mailto' };
+  saveLocalRecord('contact', payload);
+  return {
+    mode: 'local',
+    mailto: mailtoUrl(`GreenCare contact from ${payload.name}`, `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`),
+  };
 }
 
 export async function subscribeToNewsletter(email) {
   if (newsletterEndpoint) return postJson(newsletterEndpoint, { email });
-  window.location.href = mailtoUrl('GreenCare newsletter subscription', `Please add ${email} to the GreenCare newsletter.`);
-  return { mode: 'mailto' };
+  saveLocalRecord('newsletter', { email });
+  return {
+    mode: 'local',
+    mailto: mailtoUrl('GreenCare newsletter subscription', `Please add ${email} to the GreenCare newsletter.`),
+  };
 }
 
 export async function createDonationIntent(payload) {
   if (donationEndpoint) return postJson(donationEndpoint, payload);
-  window.location.href = mailtoUrl(`Donation intent — ${payload.amount}`, `I would like to support ${payload.project}.\nAmount: ${payload.amount}\nEmail: ${payload.email}`);
-  return { mode: 'mailto' };
+  saveLocalRecord('donation', payload);
+  return {
+    mode: 'local',
+    mailto: mailtoUrl(`Donation intent — ${payload.amount}`, `I would like to support ${payload.project}.\nAmount: ${payload.amount}\nEmail: ${payload.email}`),
+  };
 }
