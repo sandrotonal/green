@@ -54,9 +54,9 @@ function setDialogState(dialog, open, trigger) {
 
 export function setupInteractions(root) {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-  root.querySelectorAll('header a[href]').forEach((link) => {
+  root.querySelectorAll('header nav a[href], #mobile-menu nav a[href]').forEach((link) => {
     const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
-    if (linkPath === currentPath && link.closest('nav')) {
+    if (linkPath === currentPath) {
       link.setAttribute('aria-current', 'page');
       link.classList.add('is-current-nav');
     }
@@ -68,37 +68,48 @@ export function setupInteractions(root) {
   const closeIcon = root.getElementById('icon-close');
   let menuCloseTimer;
   let menuReturnFocus = null;
-  const menuFocusable = () => [...mobileMenu?.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') || []];
+  let isMenuOpen = false;
+  const menuFocusable = () => [...(mobileMenu?.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') || [])];
 
-  const setMenuState = (open) => {
+  const setMenuState = (open, restoreFocus = true) => {
+    if (!mobileMenu || !menuBackdrop || !menuButton) return;
+    if (open === isMenuOpen) return;
+    isMenuOpen = open;
     window.clearTimeout(menuCloseTimer);
     if (open) {
       menuReturnFocus = document.activeElement;
       mobileMenu.hidden = false;
       menuBackdrop.hidden = false;
+      // Force reflow so transform/opacity transition always runs smoothly.
+      void mobileMenu.offsetWidth;
       requestAnimationFrame(() => {
+        if (!isMenuOpen) return;
         mobileMenu.classList.add('is-open');
         menuBackdrop.classList.add('is-visible');
-        mobileMenu.querySelector('[data-close-menu]')?.focus();
+        mobileMenu.querySelector('[data-close-menu]')?.focus({ preventScroll: true });
       });
     } else {
       mobileMenu.classList.remove('is-open');
       menuBackdrop.classList.remove('is-visible');
       menuCloseTimer = window.setTimeout(() => {
+        if (isMenuOpen) return;
         mobileMenu.hidden = true;
         menuBackdrop.hidden = true;
-        if (menuReturnFocus && document.contains(menuReturnFocus)) menuReturnFocus.focus();
+        if (restoreFocus && menuReturnFocus && document.contains(menuReturnFocus)) {
+          menuReturnFocus.focus({ preventScroll: true });
+        }
         menuReturnFocus = null;
-      }, 300);
+      }, 340);
     }
+    document.documentElement.classList.toggle('no-scroll', open);
     document.body.classList.toggle('no-scroll', open);
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-    menuIcon.toggleAttribute('hidden', open);
-    closeIcon.toggleAttribute('hidden', !open);
+    menuIcon?.toggleAttribute('hidden', open);
+    closeIcon?.toggleAttribute('hidden', !open);
   };
-  menuButton?.addEventListener('click', () => setMenuState(mobileMenu.hidden));
-  mobileMenu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenuState(false)));
+  menuButton?.addEventListener('click', () => setMenuState(!isMenuOpen));
+  mobileMenu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenuState(false, false)));
   root.querySelector('[data-close-menu]')?.addEventListener('click', () => setMenuState(false));
   menuBackdrop?.addEventListener('click', () => setMenuState(false));
   mobileMenu?.addEventListener('keydown', (event) => {
@@ -110,16 +121,12 @@ export function setupInteractions(root) {
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') setMenuState(false); });
-  const closeMenuOnScroll = () => { if (menuButton?.getAttribute('aria-expanded') === 'true') setMenuState(false); };
-  window.addEventListener('scroll', closeMenuOnScroll, { passive: true });
-  document.addEventListener('scroll', closeMenuOnScroll, { passive: true, capture: true });
-  window.addEventListener('wheel', closeMenuOnScroll, { passive: true, capture: true });
-  window.addEventListener('touchmove', closeMenuOnScroll, { passive: true, capture: true });
-  window.addEventListener('touchstart', (event) => { if (menuButton?.getAttribute('aria-expanded') === 'true' && !mobileMenu.contains(event.target)) setMenuState(false); }, { passive: true, capture: true });
-  window.addEventListener('pointermove', (event) => { if (menuButton?.getAttribute('aria-expanded') === 'true' && !mobileMenu.contains(event.target)) setMenuState(false); }, { passive: true, capture: true });
-  window.addEventListener('keydown', (event) => { if (menuButton?.getAttribute('aria-expanded') === 'true' && ['PageDown', 'PageUp', 'Space', 'ArrowDown', 'ArrowUp'].includes(event.code)) setMenuState(false); });
-  window.addEventListener('resize', () => { if (window.innerWidth >= 768) setMenuState(false); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isMenuOpen) setMenuState(false);
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768 && isMenuOpen) setMenuState(false, false);
+  });
 
   root.querySelectorAll('[data-subscribe-form]').forEach((form) => {
     form.addEventListener('submit', (event) => { event.preventDefault(); void handleSubscribe(form); });
@@ -128,7 +135,10 @@ export function setupInteractions(root) {
   const dialog = root.getElementById('contact-dialog');
   root.querySelectorAll('[data-open-contact]').forEach((button, index) => {
     if (!button.id) button.id = `contact-trigger-${index + 1}`;
-    button.addEventListener('click', () => setDialogState(dialog, true, button));
+    button.addEventListener('click', () => {
+      if (isMenuOpen) setMenuState(false, false);
+      setDialogState(dialog, true, button);
+    });
   });
   dialog?.querySelector('[data-close-contact]')?.addEventListener('click', () => setDialogState(dialog, false));
   dialog?.addEventListener('click', (event) => { if (event.target === dialog) setDialogState(dialog, false); });
@@ -193,15 +203,35 @@ export function setupInteractions(root) {
     if (project && projectSelect && [...projectSelect.options].some((option) => option.text === project)) projectSelect.value = project;
   });
 
-  const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (entry.isIntersecting) { entry.target.classList.add('active'); revealObserver.unobserve(entry.target); }
-  }), { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-  root.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right').forEach((element) => revealObserver.observe(element));
+  const revealTargets = root.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right');
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+        entry.target.classList.add('active');
+        revealObserver.unobserve(entry.target);
+      }
+    }), { threshold: 0.01, rootMargin: '0px 0px -10px 0px' });
+    revealTargets.forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        element.classList.add('active');
+      } else {
+        revealObserver.observe(element);
+      }
+    });
+  } else {
+    revealTargets.forEach((element) => element.classList.add('active'));
+  }
 
-  const progressObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (entry.isIntersecting) { entry.target.style.width = `${entry.target.dataset.width}%`; progressObserver.unobserve(entry.target); }
-  }), { threshold: 0.3 });
-  root.querySelectorAll('.progress-bar').forEach((bar) => progressObserver.observe(bar));
+  const progressTargets = root.querySelectorAll('.progress-bar');
+  if ('IntersectionObserver' in window) {
+    const progressObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.style.width = `${entry.target.dataset.width}%`; progressObserver.unobserve(entry.target); }
+    }), { threshold: 0.1 });
+    progressTargets.forEach((bar) => progressObserver.observe(bar));
+  } else {
+    progressTargets.forEach((bar) => { bar.style.width = `${bar.dataset.width}%`; });
+  }
 
   root.querySelectorAll('[data-project-filter]').forEach((filter) => filter.addEventListener('click', () => {
     const selected = filter.dataset.projectFilter;
@@ -237,7 +267,7 @@ export function setupInteractions(root) {
     };
     requestAnimationFrame(tick);
     countObserver.unobserve(target);
-  }), { threshold: 0.5 });
+  }), { threshold: 0.15 });
   root.querySelectorAll('[data-count]').forEach((counter) => countObserver.observe(counter));
 
   const cookieBanner = root.getElementById('cookie-consent');

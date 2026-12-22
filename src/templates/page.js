@@ -1,4 +1,5 @@
 import header from './sections/00-header.html?raw';
+import mobileDrawer from './sections/01-mobile-drawer.html?raw';
 import hero from './sections/10-hero.html?raw';
 import faq from './sections/100-faq.html?raw';
 import mission from './sections/20-mission-statement.html?raw';
@@ -16,6 +17,7 @@ import { pages } from './pages.js';
 
 const byName = {
   '00-header.html': header,
+  '01-mobile-drawer.html': mobileDrawer,
   '10-hero.html': hero,
   '100-faq.html': faq,
   '20-mission-statement.html': mission,
@@ -47,4 +49,4 @@ const mainSections = mainOrder.map((name) => byName[name]).join('\n');
 const routeName = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
 const routeBody = pages[routeName] || mainSections;
 
-export const pageTemplate = `${byName['00-header.html']}\n<main id="main-content">${routeBody}</main>\n${byName['90-footer.html']}\n${byName['95-contact-dialog.html']}\n${byName['96-cookie-consent.html']}`;
+export const pageTemplate = `${byName['00-header.html']}\n${byName['01-mobile-drawer.html']}\n<main id="main-content">${routeBody}</main>\n${byName['90-footer.html']}\n${byName['95-contact-dialog.html']}\n${byName['96-cookie-consent.html']}`;
